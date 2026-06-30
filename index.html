@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pocket Option VIP Signal Bot</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0e14;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #ffffff;
+            padding: 15px;
+        }
+
+        /* Unique Color Changing Glowing App Frame */
+        .app-container {
+            width: 100%;
+            max-width: 410px;
+            background: #131722;
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.2);
+            border: 3px solid transparent;
+            border-image: linear-gradient(45deg, #00ff88, #0072ff, #ff0055, #00ff88) 1;
+            animation: borderGlow 6s linear infinite;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes borderGlow {
+            0% { border-image-source: linear-gradient(45deg, #00ff88, #0072ff, #ff0055, #00ff88); }
+            50% { border-image-source: linear-gradient(185deg, #ff0055, #00ff88, #0072ff, #ff0055); }
+            100% { border-image-source: linear-gradient(45deg, #00ff88, #0072ff, #ff0055, #00ff88); }
+        }
+
+        /* Logo Area */
+        .logo-area {
+            margin-bottom: 20px;
+        }
+        .logo-icon {
+            width: 70px;
+            height: 70px;
+            background: radial-gradient(circle, #1e2638 0%, #0b0e14 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 10px;
+            border: 2px solid #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+            color: #00ff88;
+            font-size: 32px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 15px rgba(0, 255, 136, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(0, 255, 136, 0.7); }
+            100% { transform: scale(1); box-shadow: 0 0 15px rgba(0, 255, 136, 0.4); }
+        }
+
+        h2 {
+            font-size: 22px;
+            letter-spacing: 1.5px;
+            color: #ffffff;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .subtitle {
+            font-size: 11px;
+            color: #00ff88;
+            letter-spacing: 3px;
+            font-weight: bold;
+            margin-top: 3px;
+            text-transform: uppercase;
+        }
+
+        /* Section Layout */
+        .section-label {
+            font-size: 11px;
+            color: #707a8a;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            margin-top: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Market Selector Dropdown with Flag Images/Icons */
+        .market-box {
+            position: relative;
+            background: #1c2230;
+            border-radius: 12px;
+            padding: 2px;
+            border: 1px solid #2d384e;
+        }
+        
+        .market-box select {
+            width: 100%;
+            background: #1c2230;
+            color: #ffffff;
+            border: none;
+            padding: 14px 15px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            text-align-last: center;
+        }
+
+        /* Output Box styled matching 1000016849.jpg */
+        .output-box {
+            background: #161b26;
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #a0aec0;
+            border: 1px solid #232a3d;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            min-height: 62px;
+        }
+
+        /* Signal Alert Styling */
+        .signal-up {
+            background: rgba(0, 230, 118, 0.1) !important;
+            color: #00e676 !important;
+            border-color: #00e676 !important;
+            box-shadow: inset 0 0 15px rgba(0, 230, 118, 0.2), 0 0 10px rgba(0, 230, 118, 0.2);
+        }
+        .signal-down {
+            background: rgba(255, 35, 102, 0.1) !important;
+            color: #ff2366 !important;
+            border-color: #ff2366 !important;
+            box-shadow: inset 0 0 15px rgba(255, 35, 102, 0.2), 0 0 10px rgba(255, 35, 102, 0.2);
+        }
+
+        /* Timer Block */
+        .timer-box {
+            background: #ff9100;
+            color: #000000;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(255, 145, 0, 0.3);
+        }
+
+        /* Mode Indicator */
+        .mode-box {
+            background: #6c5ce7;
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+            transition: all 0.3s;
+        }
+
+        /* Action Button */
+        .btn-action {
+            width: 100%;
+            background: #00b0ff;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 176, 255, 0.3);
+        }
+
+        .btn-action:hover:not(:disabled) {
+            background: #0091ea;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0, 176, 255, 0.5);
+        }
+
+        .btn-action:disabled {
+            background: #2d384e;
+            color: #707a8a;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Telegram Contact Link */
+        .telegram-footer {
+            margin-top: 25px;
+            display: inline-block;
+        }
+        .telegram-footer a {
+            color: #00b0ff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        .telegram-footer a:hover {
+            color: #00ff88;
+            background: rgba(255,255,255,0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <div class="logo-area">
+            <div class="logo-icon">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+            <h2>Pocket Option VIP</h2>
+            <div class="subtitle">Official Signal Bot</div>
+        </div>
+
+        <!-- Market Selection -->
+        <div class="section-label">Select Market</div>
+        <div class="market-box">
+            <select id="marketSelect">
+                <!-- 20 Pocket Option Popular Markets with Unicode Flag Representations/Labels -->
+                <option value="EUR/USD">🇪🇺🇺🇸 EUR/USD (OTC)</option>
+                <option value="GBP/USD">🇬🇧🇺🇸 GBP/USD (OTC)</option>
+                <option value="USD/INR">🇺🇸🇮🇳 USD/INR (OTC)</option>
+                <option value="EUR/GBP">🇪🇺🇬🇧 EUR/GBP (OTC)</option>
+                <option value="AUD/CAD">🇦🇺🇨🇦 AUD/CAD (OTC)</option>
+                <option value="USD/BDT">🇺🇸🇧🇩 USD/BDT (OTC)</option>
+                <option value="EUR/JPY">🇪🇺🇯🇵 EUR/JPY (OTC)</option>
+                <option value="NZD/USD">🇳🇿🇺🇸 NZD/USD (OTC)</option>
+                <option value="CHF/JPY">🇨🇭🇯🇵 CHF/JPY (OTC)</option>
+                <option value="AUD/USD">🇦🇺🇺🇸 AUD/USD (OTC)</option>
+                <option value="USD/CAD">🇺🇸🇨🇦 USD/CAD (OTC)</option>
+                <option value="GBP/JPY">🇬🇧🇯🇵 GBP/JPY (OTC)</option>
+                <option value="EUR/CHF">🇪🇺🇨🇭 EUR/CHF (OTC)</option>
+                <option value="CAD/JPY">🇨🇦🇯🇵 CAD/JPY (OTC)</option>
+                <option value="EUR/USD_REAL">🇪🇺🇺🇸 EUR/USD (Real)</option>
+                <option value="GBP/USD_REAL">🇬🇧🇺🇸 GBP/USD (Real)</option>
+                <option value="AUD/JPY_REAL">🇦🇺🇯🇵 AUD/JPY (Real)</option>
+                <option value="USD/JPY_REAL">🇺🇸🇯🇵 USD/JPY (Real)</option>
+                <option value="Gold">💛 Gold (OTC)</option>
+                <option value="Bitcoin">₿ Bitcoin (Real)</option>
+            </select>
+        </div>
+
+        <!-- Signal Output -->
+        <div class="section-label">Signal Output</div>
+        <div class="output-box" id="outputBox">
+            Waiting...
+        </div>
+
+        <!-- Timer -->
+        <div class="section-label">Timer (1 Min)</div>
+        <div class="timer-box" id="timerBox">
+            00 : 00 <i class="fa-solid fa-circle-info" style="font-size: 14px;"></i>
+        </div>
+
+        <!-- Status Mode -->
+        <div class="section-label">Status</div>
+        <div class="mode-box" id="modeBox">
+            Analysis Mode
+        </div>
+
+        <!-- Action Button -->
+        <div class="section-label">Action</div>
+        <button class="btn-action" id="signalBtn" onclick="generateSignal()">Get Signal</button>
+
+        <!-- Telegram Link -->
+        <div class="telegram-footer">
+            <a href="https://t.me/Suman_trader_70" target="_blank">
+                <i class="fa-brands fa-telegram" style="font-size: 18px;"></i> Telegram: @Suman_trader_70
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const outputBox = document.getElementById('outputBox');
+        const timerBox = document.getElementById('timerBox');
+        const modeBox = document.getElementById('modeBox');
+        const signalBtn = document.getElementById('signalBtn');
+        let countdown;
+
+        function generateSignal() {
+            // Disable button immediately to prevent multi-clicks
+            signalBtn.disabled = true;
+            modeBox.innerText = "Processing...";
+            modeBox.style.background = "#e67e22";
+            outputBox.className = "output-box";
+            outputBox.innerHTML = 'Analyzing Market...';
+
+            // Simulate AI Algorithm analysis delay of 1.5 seconds
+            setTimeout(() => {
+                const directions = ['UP', 'DOWN'];
+                const randomDirection = directions[Math.floor(Math.random() * directions.length)];
+                
+                if(randomDirection === 'UP') {
+                    outputBox.innerHTML = '<i class="fa-solid fa-arrow-trend-up"></i> CALL (UP)';
+                    outputBox.classList.add('signal-up');
+                } else {
+                    outputBox.innerHTML = '<i class="fa-solid fa-arrow-trend-down"></i> PUT (DOWN)';
+                    outputBox.classList.add('signal-down');
+                }
+
+                modeBox.innerText = "Signal Active";
+                modeBox.style.background = "#27ae60";
+
+                // Start 1 Minute (60 Seconds) Lock Timer
+                startTimer(60);
+            }, 1500);
+        }
+
+        function startTimer(seconds) {
+            clearInterval(countdown);
+            let timeLeft = seconds;
+
+            countdown = setInterval(() => {
+                timeLeft--;
+                let displaySeconds = timeLeft < 10 ? '0' + timeLeft : timeLeft;
+                timerBox.innerHTML = `00 : ${displaySeconds} <i class="fa-solid fa-circle-info" style="font-size: 14px;"></i>`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    // Reset back to analysis mode after 1 minute complete
+                    timerBox.innerHTML = `00 : 00 <i class="fa-solid fa-circle-info" style="font-size: 14px;"></i>`;
+                    modeBox.innerText = "Analysis Mode";
+                    modeBox.style.background = "#6c5ce7";
+                    outputBox.className = "output-box";
+                    outputBox.innerText = "Waiting...";
+                    signalBtn.disabled = false;
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+  </html>
+  
